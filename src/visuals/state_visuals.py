@@ -95,8 +95,7 @@ def plot_container_state(state):
         # Update offset for the next layer
         current_x_offset += layer_l
 
-    plt.title(f"Container Filling: {container.get_filling_rate()*100:.2f}% "
-              f"({len(layers)} Layers)")
+    plt.title(f"Fitness value {state.get_fitness_value()}")
     plt.xlabel("Total Length (X)")
     plt.ylabel("Width (Y)")
     plt.show()

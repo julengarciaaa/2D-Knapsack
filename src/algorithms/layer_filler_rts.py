@@ -16,7 +16,7 @@ class LayerFillerRTS:
 
         return [candidates[i][0] for i in indexes]
 
-    def fill_layer(self, layer, ldp, warehouse):
+    def fill_layer(self, layer, warehouse, ldp):
         # Starting state with the Layer Defining Placement (LDP)
         s_0 = LayerState(layer, warehouse)
         s_1 = s_0.commit_placement(ldp)
@@ -27,7 +27,7 @@ class LayerFillerRTS:
         s_set = [s_1]
         visited = {s_1}
 
-        s_best_fitness = 0
+        s_best_fitness = s_1.get_fitness_value()
         s_best = s_1
 
         while s_set:

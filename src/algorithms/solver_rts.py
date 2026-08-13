@@ -50,11 +50,7 @@ class SolverRTS:
         self.toolbox.register("select", tools.selBest)
 
     def evaluate(self, individual):
-        filling_rate = individual.get_filling_rate()
-        packed_value_rate = individual.get_packed_value_rate()
-        penalty_rate = individual.get_penalty_rate()
-
-        fitness = (filling_rate + packed_value_rate - penalty_rate + 1) / 3
+        fitness = individual.get_fitness_value()
 
         return (fitness,)
 
@@ -64,12 +60,11 @@ class SolverRTS:
         for i in range(n_pop):
             state = self.container_filler.fill_container(
             container, 
-            warehouse)[0]
+            warehouse)
 
             ind = creator.Individual(
                 container=state.get_container(),
-                warehouse=state.get_warehouse(),
-                layer_filler=self.container_filler.layer_filler
+                warehouse=state.get_warehouse()
             )
 
             ind.fitness.values = (ind.container.get_filling_rate(),)
@@ -90,23 +85,22 @@ class SolverRTS:
         # Initialize the new state's atributes
         new_container = Container(ind1.container.length, ind1.container.width)
         new_warehouse = Warehouse(copy.copy(ind1.warehouse.original_inventory))
-        new_state = ContainerState(new_container, new_warehouse, self.container_filler.layer_filler)
+        new_state = ContainerState(new_container, new_warehouse)
 
         # Add the best layers of the parents
         for layer in layers:
-            if new_state.can_add_layer(layer):
+            if new_state.container.is_feasible_layer(layer):
                 new_state = new_state.add_layer(layer)
             if len(new_state.container.layers) == n_layers:
                 break
 
         # Complete the solution
         new_state = self.container_filler.fill_container(new_state.get_container(), 
-                                                         new_state.get_warehouse())[0]
+                                                         new_state.get_warehouse())
         
         child = creator.Individual(
             container=new_state.get_container(),
-            warehouse=new_state.get_warehouse(),
-            layer_filler=self.container_filler.layer_filler
+            warehouse=new_state.get_warehouse()
         )
 
         return child, child
@@ -123,12 +117,12 @@ class SolverRTS:
         # Initialize the new state's atributes
         new_container = Container(individual.container.length, individual.container.width)
         new_warehouse = Warehouse(copy.copy((individual.warehouse.original_inventory)))
-        new_state = ContainerState(new_container, new_warehouse, self.container_filler.layer_filler)
+        new_state = ContainerState(new_container, new_warehouse)
 
         # Add the best n_layers layers of the parent
         placed_layers = 0
         for layer in layers:
-            if new_state.can_add_layer(layer):
+            if new_state.is_feasible_layer(layer):
                 new_state = new_state.add_layer(layer)
                 placed_layers += 1
 
@@ -137,12 +131,11 @@ class SolverRTS:
 
         # Complete the solution
         new_state = self.container_filler.fill_container(new_state.get_container(), 
-                                                         new_state.get_warehouse())[0]
+                                                         new_state.get_warehouse())
         
         child = creator.Individual(
             container=new_state.get_container(),
-            warehouse=new_state.get_warehouse(),
-            layer_filler=self.container_filler.layer_filler
+            warehouse=new_state.get_warehouse()
         )
 
         return child,
@@ -208,4 +201,3 @@ class SolverRTS:
             df_log = pd.DataFrame(self.logbook)
             
         return tools.selBest(pop, 1)[0], df_log
-

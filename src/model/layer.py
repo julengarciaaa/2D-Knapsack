@@ -5,19 +5,19 @@ import portion as P
 from src.model.placement import Placement
 
 class Layer:
-    __slots__ = ["length", "width", "placements", "p_points", "_grid", "_covered_area", "_packed_value", "_cached_hash"]
+    __slots__ = ["length", "width", "ldp", "placements", "p_points", "_grid", "_covered_area", "_packed_value", "_cached_hash"]
 
-    def __init__(self, length, width, placements=None, grid=None, p_points=None, covered_area=0, packed_value=0):
+    def __init__(self, length, width, ldp=None, placements=None, grid=None, p_points=None, covered_area=0, packed_value=0):
         self.length = length
         self.width = width
+        self.ldp = ldp
         self.placements = placements if placements is not None else ()
         self._grid = grid if grid is not None else np.zeros((length, width), dtype=bool)
         self._covered_area = covered_area
         self._packed_value = packed_value
 
         # Store as tuple to ensure immutability
-        self.p_points = p_points if p_points is not None else ((0, 0),)
-        
+        self.p_points = p_points if p_points is not None else ((0, 0),)      
         # Cache the hash because the state never changes
         self._cached_hash = hash((self.length, self.width, frozenset(self.placements)))
 
@@ -52,7 +52,10 @@ class Layer:
     
     def get_num_placements(self):
         return len(self.placements)
-    
+
+    def get_ldp(self):
+        return self.ldp
+        
     def commit_placement(self, placement):
         piece = placement.get_piece()
         x, y = placement.get_p_point()
@@ -85,6 +88,7 @@ class Layer:
         
         return Layer(self.length, 
             self.width, 
+            ldp=self.ldp if self.ldp is not None else placement,
             placements=new_placements, 
             grid=new_grid,
             p_points=tuple(active_points),

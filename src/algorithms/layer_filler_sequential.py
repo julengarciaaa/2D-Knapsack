@@ -6,7 +6,7 @@ class LayerFillerSequential:
     def __init__(self):
         pass
 
-    def fill_layer(self, layer, ldp, warehouse):
+    def fill_layer(self, layer, warehouse, ldp):
         s = LayerState(layer, warehouse)
         s = s.commit_placement(ldp)
 

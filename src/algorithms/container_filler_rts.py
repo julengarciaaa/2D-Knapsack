@@ -6,7 +6,7 @@ from src.model.warehouse import Warehouse
 from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
 import heapq
-from src.visuals.state_visuals import plot_container_state
+from src.visuals.state_visuals import plot_container_state, plot_layer_state
 import numpy as np
 
 class ContainerFillerRTS:
@@ -14,6 +14,7 @@ class ContainerFillerRTS:
         self.n1 = n1
         self.n2 = n2
         self.layer_filler = layer_filler
+        self.n_visited_nodes = 0
 
     def choose_random_ldp(self, container, warehouse, n):
         # Obtain the feasible placements
@@ -38,54 +39,56 @@ class ContainerFillerRTS:
             return [placements[i][0] for i in indexes]
         
 
-    def _fill_container(self, container, initial_ldp, warehouse, n_solutions=1):
+    def fill_container(self, container, warehouse):
         # Create initial state with the first chosen LDP
-        s_start = ContainerState(container, warehouse, self.layer_filler)
-        s_0 = s_start.fill_layer(initial_ldp)
-
-        if s_0 is None: return None
+        s_start = ContainerState(container, warehouse)
         
-        solutions = []
-        s_best_fr = s_0.get_container().get_filling_rate()
-        s_set = [s_0]
-        visited = {s_0}
+        best_fitness = s_start.get_fitness_value()
+        s_best = s_start
+        s_set = [s_start]
+        visited = {s_start}
+        is_root = True
             
         while s_set:
             s = s_set.pop()
-
+            
             current_warehouse = s.get_warehouse()
             current_container = s.get_container()
+
+            if is_root:
+                n_succ = self.n1
+                is_root = False
+            else:
+                n_succ = self.n2
             
-            best_ldps = self.choose_random_ldp(current_container, current_warehouse, self.n2)
+            best_ldps = self.choose_random_ldp(current_container, current_warehouse, n_succ)
             
             # Leaf node
             if not best_ldps:
-                solutions.append(s)
+                if s.get_fitness_value() > best_fitness:
+                    s_best = s
+                    best_fitness = s.get_fitness_value()
             else:
                 for ldp in best_ldps:
-                    s_next = s.fill_layer(ldp)
+                    new_layer, new_warehouse = self.create_new_layer(current_container, current_warehouse, ldp)
+                    s_next = s.add_layer(new_layer, new_warehouse)
                     
                     if s_next is not None and s_next not in visited:
                         visited.add(s_next)
                         s_set.append(s_next)
 
+        self.n_visited_nodes = len(visited)
         
-        return heapq.nlargest(max(1, n_solutions), visited, key=lambda x: x.get_container().get_filling_rate())
-
-    def fill_container(self, container, warehouse, n_solutions=1):
-        placements = self.choose_random_ldp(container, warehouse, self.n1)
+        return s_best
         
-        results = []
-        for pl in placements:
-            result = self._fill_container(container, pl, warehouse, n_solutions)
-            results.append(result)
 
-        solutions = [ContainerState(container, warehouse, self.layer_filler)]
-        solutions.extend([solution for result in results for solution in result])
-        solutions.sort(key=lambda x: x.get_container().get_filling_rate(), reverse=True)
+    def create_new_layer(self, container, warehouse, initial_ldp):
+        initial_layer = Layer(length=initial_ldp.get_length(), width=container.get_width())
 
-        return solutions[:max(1, n_solutions)]
+        new_layer_state = self.layer_filler.fill_layer(initial_layer, warehouse, initial_ldp)
 
+        return new_layer_state.get_layer(), new_layer_state.get_warehouse()
 
+    
 
 
