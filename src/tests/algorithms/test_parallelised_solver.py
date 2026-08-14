@@ -20,7 +20,7 @@ def main():
 
 
     layer_filler = LayerFillerSequential()
-    container_filler = ContainerFillerRTS(1, 1, layer_filler)
+    container_filler = ContainerFillerRTS(3, 2, layer_filler)
 
     if n_workers == 1:
         solver = SolverRTS(n_pop=30, 
