@@ -250,50 +250,50 @@ class ParallelisedSolver:
         fitnesses = list(map(self.toolbox.evaluate, pop))
         for ind, fit in zip(pop, fitnesses):
             ind.fitness.values = fit 
-        
-        # Evolutive cycle
-        for g in range(self.n_gen):
-            start_gen = time.time()
-            # Select the offspring
-            offspring = self.toolbox.select(pop, self.n_rep)
-            offspring = list(map(copy.deepcopy, offspring))
 
-            reproduction_tasks = []
+        with ProcessPoolExecutor(max_workers=self.n_workers) as executor:
+            # Evolutive cycle
+            for g in range(self.n_gen):
+                start_gen = time.time()
+                # Select the offspring
+                offspring = self.toolbox.select(pop, self.n_rep)
+                offspring = list(map(copy.deepcopy, offspring))
 
-            while (len(offspring) + len(reproduction_tasks)) < self.n_pop:
-                if len(offspring) >= 2:
-                    idxs = random.sample(range(len(offspring)), 2)
-                    if random.random() < self.cxpb:
-                        reproduction_tasks.append(("mate", offspring[idxs[0]], offspring[idxs[1]], self.container_filler))
+                reproduction_tasks = []
+
+                while (len(offspring) + len(reproduction_tasks)) < self.n_pop:
+                    if len(offspring) >= 2:
+                        idxs = random.sample(range(len(offspring)), 2)
+                        if random.random() < self.cxpb:
+                            reproduction_tasks.append(("mate", offspring[idxs[0]], offspring[idxs[1]], self.container_filler))
+                        else:
+                            idx = idxs[random.randint(0, 1)]
+                            reproduction_tasks.append(("mutate", offspring[idx], None, self.container_filler))
                     else:
-                        idx = idxs[random.randint(0, 1)]
-                        reproduction_tasks.append(("mutate", offspring[idx], None, self.container_filler))
-                else:
-                    reproduction_tasks.append(("mutate", offspring[0], None, self.container_filler))
+                        reproduction_tasks.append(("mutate", offspring[0], None, self.container_filler))
 
-            if reproduction_tasks:
-                with ProcessPoolExecutor(max_workers=self.n_workers) as executor:
+                if reproduction_tasks:
                     new_states = list(executor.map(reproduce_worker, reproduction_tasks))
 
-                # Set fitness and add it to the offspring
-                for state in new_states:
-                    child = creator.Individual(
-                        container=state.get_container(),
-                        warehouse=state.get_warehouse()
-                    )
+                    # Set fitness and add it to the offspring
+                    for state in new_states:
+                        child = creator.Individual(
+                            container=state.get_container(),
+                            warehouse=state.get_warehouse()
+                        )
 
-                    child.fitness.values = self.evaluate(child)
-                    offspring.append(child)
-            # Replacement
-            pop[:] = offspring
+                        child.fitness.values = self.evaluate(child)
+                        offspring.append(child)
+                # Replacement
+                pop[:] = offspring
 
-            end_gen = time.time()
-            duration_gen = end_gen - start_gen
+                end_gen = time.time()
+                duration_gen = end_gen - start_gen
 
-            # Update the statistics
-            record = self.stats.compile(pop)
-            self.logbook.record(gen=g, nevals=len(pop), time_gen=duration_gen, **record)
+                # Update the statistics
+                record = self.stats.compile(pop)
+                self.logbook.record(gen=g, nevals=len(pop), time_gen=duration_gen, **record)
 
-            df_log = pd.DataFrame(self.logbook)
+                df_log = pd.DataFrame(self.logbook)
             
         return tools.selBest(pop, 1)[0], df_log
