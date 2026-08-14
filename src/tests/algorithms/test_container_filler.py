@@ -17,7 +17,7 @@ def main():
     warehouse = load_warehouse_from_json(data_path)
 
     total_runs = 30
-    n_cores = [i for i in range(1, 21)]
+    n_cores = [i for i in range(1, 5)]
     results = {"Number of cores": n_cores,
                "Time" : [],
                "Number of visited nodes": [],
