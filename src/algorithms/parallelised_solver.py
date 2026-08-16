@@ -311,11 +311,11 @@ class ParallelisedSolver:
                         time_gen=duration_gen,
                         best_fitness=best_ind.fitness.values[0],
                         avg_fitness=record["avg"],
-                        best_fr=best_ind.container.get_filling_rate(),
+                        best_fr=best_ind.get_filling_rate(),
                         avg_fr=float(np.mean(fr_values)),
-                        best_vr=best_ind.container.get_packed_value_rate(),
+                        best_vr=best_ind.get_packed_value_rate(),
                         avg_vr=float(np.mean(vr_values)),
-                        best_pr=best_ind.warehouse.get_penalty_rate(),
+                        best_pr=best_ind.get_penalty_rate(),
                         avg_pr=float(np.mean(pr_values)),
                         **record
                     )
