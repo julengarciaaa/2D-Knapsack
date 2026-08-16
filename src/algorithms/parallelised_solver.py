@@ -120,7 +120,13 @@ class ParallelisedSolver:
         self.stats.register("max", np.max)
 
         self.logbook = tools.Logbook()
-        self.logbook.header = ["gen", "nevals", "time_gen"] + self.stats.fields
+        self.logbook.header = [
+            "gen", "nevals", "time_gen",
+            "best_fitness", "avg_fitness",
+            "best_fr", "avg_fr",
+            "best_vr", "avg_vr",
+            "best_pr", "avg_pr"
+        ] + self.stats.fields
 
     def _configure_toolbox(self):
         # Genetic operators' registration
@@ -291,10 +297,29 @@ class ParallelisedSolver:
                 end_gen = time.time()
                 duration_gen = end_gen - start_gen
 
+                fr_values = [ind.get_filling_rate() for ind in pop]
+                pr_values = [ind.get_penalty_rate() for ind in pop]
+                vr_values = [ind.get_packed_value_rate() for ind in pop]
+    
+                best_ind = tools.selBest(pop, 1)[0]
+    
                 # Update the statistics
                 record = self.stats.compile(pop)
-                self.logbook.record(gen=g, nevals=len(pop), time_gen=duration_gen, **record)
-
+                self.logbook.record(
+                        gen=g,
+                        nevals=len(pop),
+                        time_gen=duration_gen,
+                        best_fitness=best_ind.fitness.values[0],
+                        avg_fitness=record["avg"],
+                        best_fr=best_ind.container.get_filling_rate(),
+                        avg_fr=float(np.mean(fr_values)),
+                        best_vr=best_ind.container.get_packed_value_rate(),
+                        avg_vr=float(np.mean(vr_values)),
+                        best_pr=best_ind.warehouse.get_penalty_rate(),
+                        avg_pr=float(np.mean(pr_values)),
+                        **record
+                    )
+    
                 df_log = pd.DataFrame(self.logbook)
             
         return tools.selBest(pop, 1)[0], df_log
