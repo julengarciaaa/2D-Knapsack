@@ -76,11 +76,11 @@ def main():
             avg_fitness_mean=("avg", "mean"), 
             std_fitness_mean=("std", "mean"),
             max_fitness_mean=("max", "mean"),
-            max_fitness_best=(
-                "max",
-                "max",
-            ),
+            max_fitness_best=("max", "max"),
             min_fitness_worst=("min", "min"),
+            avg_fr=("avg_fr", "mean"),
+            avg_vr=("avg_vr", "mean"),
+            avg_pr=("avg_pr", "mean")
         )
         .reset_index()
     )
@@ -98,6 +98,9 @@ def main():
                     "max",
                 ),
                 min_fitness_worst=("min", "min"),
+                avg_fr=("avg_fr", "mean"),
+                avg_vr=("avg_vr", "mean"),
+                avg_pr=("avg_pr", "mean")
             )
             .reset_index()
         )
