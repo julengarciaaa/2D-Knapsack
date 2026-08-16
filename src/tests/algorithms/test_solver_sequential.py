@@ -54,10 +54,12 @@ def main():
     results_solver2 = []
 
     for i in range(n_runs):
+        print("Executing sequential solver.")
         result1, df1 = solver1.solve(container, warehouse)
         dfs_solver1.append(df1)
         results_solver1.append(result1)
 
+        print("Executing rts solver.")
         result2, df2 = solver2.solve(container, warehouse)
         dfs_solver2.append(df2)
         results_solver2.append(result2)
@@ -111,7 +113,7 @@ def main():
     with open(results_file_name + "_sequential.pkl", "wb") as f:
         pickle.dump(best_result1, f)
 
-    with open(results_file_name + "_rts.pkl" "wb") as f:
+    with open(results_file_name + "_rts.pkl", "wb") as f:
         pickle.dump(best_result2, f)
 
 if __name__ == "__main__":

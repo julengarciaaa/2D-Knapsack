@@ -254,6 +254,7 @@ class ParallelisedSolver:
         with ProcessPoolExecutor(max_workers=self.n_workers) as executor:
             # Evolutive cycle
             for g in range(self.n_gen):
+                print("Computing generation: ", g)
                 start_gen = time.time()
                 # Select the offspring
                 offspring = self.toolbox.select(pop, self.n_rep)
