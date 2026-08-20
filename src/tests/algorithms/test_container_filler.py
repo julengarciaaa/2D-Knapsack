@@ -1,4 +1,4 @@
-from src.algorithms.layer_filler_sequential import LayerFillerSequential
+from src.algorithms.layer_filler_greedy import LayerFillerGreedy
 from src.utils.data_loader import load_warehouse_from_json, load_container_from_json
 from src.algorithms.container_filler_rts import ContainerFillerRTS
 from src.algorithms.parallelised_container_filler import ParallelisedContainerFiller
@@ -23,7 +23,7 @@ def main():
                "Number of visited nodes": [],
                "NPR": []}
 
-    layer_filler = LayerFillerSequential()
+    layer_filler = LayerFillerGreedy()
 
     for n_core in n_cores:
         if n_core == 1:

@@ -1,6 +1,6 @@
 from src.algorithms.solver_rts import SolverRTS
 from src.algorithms.parallelised_solver import ParallelisedSolver
-from src.algorithms.layer_filler_sequential import LayerFillerSequential
+from src.algorithms.layer_filler_greedy import LayerFillerGreedy
 from src.algorithms.container_filler_rts import ContainerFillerRTS
 from src.utils.data_loader import * 
 from src.visuals.state_visuals import *
@@ -19,7 +19,7 @@ def main():
     warehouse = load_warehouse_from_json(data_path)
 
 
-    layer_filler = LayerFillerSequential()
+    layer_filler = LayerFillerGreedy()
     container_filler = ContainerFillerRTS(3, 2, layer_filler)
 
     if n_workers == 1:

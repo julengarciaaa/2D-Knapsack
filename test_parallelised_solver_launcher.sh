@@ -4,7 +4,7 @@ export MKL_NUM_THREADS=1
 export PYTHONPATH=.
 
 VENV_PYTHON=$(which python)
-ACCOUNT="l_iui_jschoeni_ba-jugarcia_ss26"
+ACCOUNT=""
 
 srun --account $ACCOUNT -c 1 --mem=16g $VENV_PYTHON -m src.tests.algorithms.test_parallelised_solver src/data/set4/HOPPER/1.json 1 parallelised_solver_HOPPER_1_1 &
 srun --account $ACCOUNT -c 5 --mem=16g $VENV_PYTHON -m src.tests.algorithms.test_parallelised_solver src/data/set4/HOPPER/1.json 5 parallelised_solver_HOPPER_1_5 &
