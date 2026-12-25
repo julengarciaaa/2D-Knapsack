@@ -1,2 +1,0 @@
-Executing sequential solver.
-Computing generation:  0
